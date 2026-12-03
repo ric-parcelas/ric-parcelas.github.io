@@ -49,17 +49,14 @@ button.sm{background:none;border:0;padding:6px 0;font:inherit;font-size:14px;fon
 #zi{position:absolute;left:0;top:0;width:2000px;height:2545px;transform-origin:0 0}#zi img,#zi svg{position:absolute;inset:0;width:2000px;height:2545px}
 #zc{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}#zc button{width:40px;height:40px;border-radius:20px;border:0;background:rgba(255,255,255,.92);color:#111;font-size:20px;font-weight:700}
 #zinfo{margin-top:8px;font-size:14px;min-height:20px}#zinfo b{font-size:16px}#zinfo .b2{margin-top:6px}
-#nb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}</style></head><body><header><div class="in"><h1>Ruta a Parcelas · Zona Ricardo Vergara 26-27</h1>
+#nb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#lp .hlp{margin-top:8px;padding:12px;border-radius:12px;background:var(--card,#fff);border:1px solid rgba(128,128,128,.35);font-size:14px;line-height:1.4}#lph ol{margin:6px 0 4px 18px;padding:0}#lph li{margin:3px 0}#lph p{margin:6px 0}#lph a{font-weight:600}#lph code{font-size:12px;opacity:.7}</style></head><body><header><div class="in"><h1>Ruta a Parcelas · Zona Ricardo Vergara 26-27</h1>
 <div class="ch" id="ch"></div>
 <div class="ch k" id="ck"></div>
 <div class="fl"><select id="rz" aria-label="Razón social"></select><input id="q" type="search" placeholder="Buscar parcela…" autocomplete="off" aria-label="Buscar parcela"></div>
 <div class="tb"><button id="nb">📍 Cerca de mí</button><button id="mb">🗺️ Vista general</button></div>
-<div id="lp"><div class="ct" style="margin-top:8px"><span id="lpm">No pude leer la ubicación del teléfono.</span></div>
-<div id="lpb" class="ct" style="display:none;margin:4px 0"><span>Pega tus coordenadas aquí abajo (se aplican solas al pegar) o elige el lote donde estás.</span></div>
-<div class="row" style="grid-template-columns:1fr"><button id="lpx" style="display:none">Activar ubicación para esta página</button></div>
-<div class="row"><input id="lc" inputmode="decimal" placeholder="Pega coordenadas: -35.42, -71.65" aria-label="Coordenadas"><button id="lcb">Usar</button></div>
-<div class="row"><select id="ls" aria-label="Estoy en el lote"></select><button id="lsb">Usar</button></div>
-<div class="ct"><span>En Google Maps mantén presionado tu punto azul y copia las coordenadas.</span></div></div>
+<div id="lp"><div class="hlp"><b id="lpm">No pude leer la ubicación del teléfono.</b><div id="lph"></div>
+<div class="row" style="grid-template-columns:1fr"><button id="lpr">Intentar de nuevo</button></div>
+<div class="row"><select id="ls" aria-label="Estoy en el lote"></select><button id="lsb">Usar</button></div></div></div>
 <div class="ct"><span id="n"></span><button id="cl">Limpiar filtros</button></div></div></header>
 <main><div class="card" data-s="1" data-c="0" data-p="Agricola Campo Bonito Spa" data-q="bonita-cinta agricola campo bonito spa cf 367"><div class="hd"><b>Bonita-CINTA</b><span>556 m acceso→lote</span></div>
 <div class="pr">Agricola Campo Bonito Spa · 0,4 ha</div><div class="tgs"><span class="tg c0">Maíz parental</span><span class="tg">Marcelo Navarro</span><span class="tg">CF 367</span></div>
@@ -513,30 +510,37 @@ const saveAuto=v=>{auto=v;try{localStorage.setItem('rp_geo',v?'1':'0')}catch(e){
 function lbl(){if(!me){nb.textContent='📍 Cerca de mí';return}nb.textContent=meSrc?'📍 Desde '+meSrc+' ✓':'📍 GPS'+(acc?' ±'+(acc<1000?Math.round(acc)+' m':km(acc/1000)):'')+' ✓'}
 function setMe(p,src,keep){const moved=!me||hv(me,p)>0.15;me=p;meSrc=src;lp.classList.remove('on');nb.classList.add('on');lbl();if(moved){ap();if(!keep)window.scrollTo({top:0})}}
 function stopGeo(){if(wid!=null){try{navigator.geolocation.clearWatch(wid)}catch(e){}wid=null}}
-function fail(m,denied,blk){stopGeo();$('lpb').style.display=blk?'':'none';if(!me){nb.classList.remove('on');nb.textContent='📍 Cerca de mí'}$('lpm').textContent=m;$('lpx').style.display=denied&&PERM?'':'none';lp.classList.add('on')}
+const SITE='https://rivedi1111.github.io/ruta-a-parcelas/';
+const UA=navigator.userAgent||'',IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),AND=/Android/.test(UA);
+const INAPP=/FBAN|FBAV|Instagram|Line\/|WhatsApp|Claude|wv\)|GSA\//.test(UA)||(IOS&&!/Safari\//.test(UA)&&!/CriOS|FxiOS|EdgiOS/.test(UA));
+function helpHTML(kind){const open=`<p>Abre este link directo en ${IOS?'<b>Safari</b>':'<b>Chrome</b>'}: <a href="${SITE}" target="_blank" rel="noopener">${SITE.replace('https://','')}</a></p>`;
+ if(kind=='blk')return `<p>Aquí dentro (claude.ai) el navegador no deja usar el GPS.</p>${open}<p>O elige abajo el lote donde estás.</p>`;
+ if(kind=='inapp')return `<p>Parece que abriste la página dentro de otra app, que no muestra la pregunta de ubicación.</p>${open}`;
+ if(kind=='denied'){if(IOS)return `<p>El iPhone tiene bloqueada la ubicación para esta página. Para activarla:</p><ol><li><b>Ajustes › Privacidad y seguridad › Localización</b>: activada.</li><li>Ahí mismo entra a <b>${/CriOS/.test(UA)?'Chrome':'Sitios web de Safari'}</b> y elige <b>Preguntar la próxima vez</b> o <b>Al usar la app</b>.</li><li>${/CriOS/.test(UA)?'':'En Safari toca <b>aA</b> (a la izquierda de la dirección) › <b>Configuración del sitio web › Ubicación › Preguntar</b>.'}</li><li>Vuelve aquí y toca <b>Intentar de nuevo</b>.</li></ol>`;
+  if(AND)return `<p>El teléfono tiene bloqueada la ubicación para esta página. Para activarla:</p><ol><li>Baja la barra de notificaciones y enciende <b>Ubicación</b>.</li><li>En Chrome toca el ícono a la izquierda de la dirección (candado o ajustes) › <b>Permisos › Ubicación › Permitir</b>. Si no aparece: <b>⋮ › Configuración › Configuración de sitios › Ubicación</b> y quita este sitio de "Bloqueados".</li><li>Revisa también <b>Ajustes del teléfono › Apps › Chrome › Permisos › Ubicación › Permitir</b>.</li><li>Vuelve aquí y toca <b>Intentar de nuevo</b>.</li></ol>`;
+  return `<p>El navegador tiene bloqueada la ubicación para esta página. Actívala en el ícono a la izquierda de la dirección › Ubicación › Permitir, y toca <b>Intentar de nuevo</b>.</p>`}
+ if(kind=='off')return `<p>El GPS no respondió. Revisa que la <b>ubicación del teléfono esté encendida</b>${IOS?' (Ajustes › Privacidad y seguridad › Localización)':' (barra de notificaciones › Ubicación)'} y toca <b>Intentar de nuevo</b>, idealmente al aire libre.</p>`;
+ return ''}
+function fail(m,kind,dbg){stopGeo();if(!me){nb.classList.remove('on');nb.textContent='📍 Cerca de mí'}$('lpm').textContent=m;$('lph').innerHTML=helpHTML(kind)+(dbg?`<p><code>${esc(dbg)}</code></p>`:'');$('lpr').style.display=kind=='blk'?'none':'';lp.classList.add('on')}
 const geoBlocked=()=>{try{const fp=document.featurePolicy||document.permissionsPolicy;return fp&&fp.allowsFeature&&!fp.allowsFeature('geolocation')}catch(e){return false}};
 function parseLL(t){const m=String(t||'').match(/(-?\d{1,2}[.,]\d+)[\s,;]+(-?\d{1,3}[.,]\d+)/);if(!m)return null;let a=parseFloat(m[1].replace(',','.')),b=parseFloat(m[2].replace(',','.'));if(Math.abs(a)>Math.abs(b))[a,b]=[b,a];if(a>0)a=-a;if(b>0)b=-b;return(a<-17&&a>-56&&b<-66&&b>-76)?[a,b]:null}
-function startGeo(silent){if(geoBlocked()){if(!silent)fail('Dentro de claude.ai el navegador no deja que la página use el GPS.',false,true);return}
- if(!navigator.geolocation){if(!silent)fail('Este navegador no entrega la ubicación.');return}
- stopGeo();if(!silent&&!me)nb.textContent='📍 Buscando tu ubicación…';let got=false;
- const t=setTimeout(()=>{if(!got&&!silent)fail('El GPS no respondió. Revisa que la ubicación del teléfono esté activada.')},20000);
- const ok=p=>{got=true;clearTimeout(t);acc=p.coords.accuracy;lastFix=Date.now();saveAuto(true);setMe([p.coords.latitude,p.coords.longitude],'',!!me)};
- const ko=e=>{clearTimeout(t);if(got)return;if(e.code==1){saveAuto(false);if(!silent)fail('No diste permiso de ubicación a esta página.',true)}else if(!silent)fail('No pude leer la ubicación del teléfono.')};
- try{navigator.geolocation.getCurrentPosition(ok,ko,{enableHighAccuracy:false,timeout:8000,maximumAge:300000});
-  wid=navigator.geolocation.watchPosition(ok,ko,{enableHighAccuracy:true,timeout:25000,maximumAge:30000})}catch(e){if(!silent)fail('No pude leer la ubicación del teléfono.')}}
+function startGeo(silent){if(geoBlocked()){if(!silent)fail('El GPS no funciona dentro de claude.ai.','blk');return}
+ if(!navigator.geolocation||!window.isSecureContext){if(!silent)fail('Este navegador no entrega la ubicación.','inapp');return}
+ stopGeo();if(!silent&&!me)nb.textContent='📍 Buscando tu ubicación…';let got=false,ended=false;
+ const t=setTimeout(()=>{if(!got&&!silent&&!ended)fail('El GPS no respondió a tiempo.','off')},30000);
+ const ok=p=>{got=true;clearTimeout(t);acc=p.coords.accuracy;lastFix=Date.now();saveAuto(true);setMe([p.coords.latitude,p.coords.longitude],'',!!me);if(wid==null)try{wid=navigator.geolocation.watchPosition(ok,()=>{},{enableHighAccuracy:true,maximumAge:30000})}catch(e){}};
+ const ko=e=>{clearTimeout(t);if(got)return;ended=true;if(e.code==1){saveAuto(false);if(!silent)fail(INAPP?'Esta app no deja pedir la ubicación.':'La ubicación está bloqueada para esta página.',INAPP?'inapp':'denied','código '+e.code+': '+(e.message||''))}else if(!silent)fail('No pude leer la ubicación del teléfono.','off','código '+e.code+': '+(e.message||''))};
+ try{navigator.geolocation.getCurrentPosition(ok,ko,{enableHighAccuracy:true,timeout:25000,maximumAge:120000})}catch(e){if(!silent)fail('No pude leer la ubicación del teléfono.','off',String(e))}}
 $('ls').innerHTML='<option value="">o elige un lote donde estás…</option>'+R.map((r,i)=>[r.lote+' · '+r.prod,i]).sort((a,b)=>nz(a[0]).localeCompare(nz(b[0]))).map(([t,i])=>`<option value="${i}">${esc(t)}</option>`).join('');
-nb.onclick=async()=>{if(me){me=null;meSrc='';acc=null;stopGeo();saveAuto(false);nb.classList.remove('on');lbl();lp.classList.remove('on');ap();return}
- if(PERM){try{const st=await PERM.state('geolocation');if(st=='prompt')await PERM.request(['geolocation']);else if(st=='denied'){fail('La ubicación está bloqueada para esta página.',true);return}}catch(e){}}
+nb.onclick=()=>{if(me){me=null;meSrc='';acc=null;stopGeo();saveAuto(false);nb.classList.remove('on');lbl();lp.classList.remove('on');ap();return}
  startGeo(false)};
-$('lpx').onclick=async()=>{try{await PERM.manage();startGeo(false)}catch(e){$('lpm').textContent='Abre el menú de la página (arriba a la derecha) › Permisos y activa Ubicación.'}};
+$('lpr').onclick=()=>{lp.classList.remove('on');startGeo(false)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&me&&!meSrc&&Date.now()-lastFix>60000)startGeo(true)});
 (()=>{let src='';try{src=decodeURIComponent(location.hash+' '+location.search)}catch(e){}let ll=null;const m=src.match(/(?:ll|loc|q)=([^&#\s]+)/);if(m)ll=parseLL(m[1].replace(/\+/g,' '));if(!ll){try{const r=decodeURIComponent(document.referrer||'');const m2=r.match(/(?:ll|loc)=([^&#\s]+)/);if(m2)ll=parseLL(m2[1])}catch(e){}}window.__LL=src+' | '+(document.referrer||'');if(ll)setTimeout(()=>setMe(ll,'tu ubicación compartida'),0)})();
 (async()=>{try{if(window.claude&&claude.use)PERM=await claude.use('permissions')}catch(e){}
  let st=null;try{if(PERM)st=await PERM.state('geolocation')}catch(e){}
  if(st==null){try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}}
  if(!geoBlocked()&&(st=='granted'||(auto&&st!='denied')))startGeo(true)})();
-$('lcb').onclick=()=>{const ll=parseLL($('lc').value);if(!ll){$('lc').focus();$('lc').select();return}stopGeo();acc=null;setMe(ll,'tus coordenadas')};
-$('lc').addEventListener('paste',()=>setTimeout(()=>{const ll=parseLL($('lc').value);if(ll){stopGeo();acc=null;setMe(ll,'tus coordenadas')}},50));
 $('lsb').onclick=()=>{const v=$('ls').value;if(v==='')return;stopGeo();acc=null;setMe(R[+v].a,R[+v].lote)};
 // ---- vista general
 const ZB={n:-34.86,s:-35.99,w:-71.93,e:-70.84},ZZ=4096,mx=(la,lo)=>{const s=Math.sin(la*RAD);return[(lo+180)/360*ZZ*256,(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*ZZ*256]};
